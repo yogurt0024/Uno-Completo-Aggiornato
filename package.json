@@ -1,0 +1,14 @@
+{
+  "name": "uno-online-multiplayer",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Gioco di carte stile UNO online con regole personalizzabili per 2-4 giocatori",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

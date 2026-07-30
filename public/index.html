@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101321">
+  <title>UNO Online</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="site-header">
+      <div>
+        <div class="brand">UNO <span>ONLINE</span></div>
+        <p>Partita sincronizzata per 2–4 giocatori</p>
+      </div>
+      <div id="connectionBadge" class="connection offline">Connessione…</div>
+    </header>
+
+    <section id="homeScreen" class="screen active">
+      <div class="hero-card">
+        <h1>Gioca da PC e telefono</h1>
+        <p>Crea una stanza, scegli le regole e manda il codice agli amici.</p>
+
+        <label class="field">
+          <span>Il tuo nome</span>
+          <input id="nameInput" maxlength="20" autocomplete="nickname" placeholder="Scrivi il tuo nome">
+        </label>
+
+        <section class="room-options">
+          <div class="options-title">
+            <div>
+              <span class="eyebrow">REGOLE DELLA STANZA</span>
+              <strong>Scegli le varianti</strong>
+            </div>
+            <span class="pill">Host</span>
+          </div>
+
+          <label class="option-row">
+            <input id="optStackDraw2" type="checkbox" checked>
+            <span><strong>Catena +2</strong><small>Un +2 può essere ribattuto soltanto con un altro +2.</small></span>
+          </label>
+          <label class="option-row">
+            <input id="optStackWild4" type="checkbox" checked>
+            <span><strong>Catena +4</strong><small>Un +4 può essere ribattuto soltanto con un altro +4. Mai +2 contro +4.</small></span>
+          </label>
+          <label class="option-row">
+            <input id="optDrawUntil" type="checkbox">
+            <span><strong>Pesca a strascico</strong><small>Continui a pescare finché non trovi una carta giocabile.</small></span>
+          </label>
+          <label class="option-row">
+            <input id="optMultiPlay" type="checkbox" checked>
+            <span><strong>Carte identiche insieme</strong><small>Puoi selezionare e giocare più carte identiche nello stesso turno.</small></span>
+          </label>
+          <label class="option-row">
+            <input id="optSounds" type="checkbox" checked>
+            <span><strong>Effetti sonori</strong><small>Suoni per carte, penalità, vittoria e chiamata UNO.</small></span>
+          </label>
+        </section>
+
+        <button id="createBtn" class="btn primary big">Crea una stanza</button>
+
+        <div class="divider"><span>oppure entra</span></div>
+
+        <div class="join-grid">
+          <label class="field">
+            <span>Codice stanza</span>
+            <input id="roomInput" maxlength="5" autocapitalize="characters" placeholder="ABCDE">
+          </label>
+          <button id="joinBtn" class="btn secondary">Entra</button>
+        </div>
+
+        <p id="homeError" class="error" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="roomScreen" class="screen">
+      <div class="room-toolbar">
+        <div>
+          <span class="eyebrow">STANZA</span>
+          <strong id="roomCode">-----</strong>
+        </div>
+        <div class="toolbar-actions">
+          <button id="soundBtn" class="btn mini secondary">🔊 Suoni</button>
+          <button id="copyBtn" class="btn mini secondary">Copia invito</button>
+          <button id="leaveBtn" class="btn mini ghost">Esci</button>
+        </div>
+      </div>
+
+      <section id="lobbyPanel" class="panel">
+        <div class="panel-title">
+          <div>
+            <span class="eyebrow">SALA D'ATTESA</span>
+            <h2>Giocatori</h2>
+          </div>
+          <span id="lobbyCount" class="pill">1/4</span>
+        </div>
+        <div id="lobbyPlayers" class="lobby-players"></div>
+
+        <div class="lobby-rules">
+          <span class="eyebrow">REGOLE SCELTE</span>
+          <div id="lobbyOptions" class="option-badges"></div>
+        </div>
+
+        <p id="lobbyText" class="muted center">In attesa di altri giocatori…</p>
+        <button id="startBtn" class="btn primary big hidden">Inizia partita</button>
+      </section>
+
+      <section id="gamePanel" class="hidden">
+        <div id="playersBar" class="players-bar"></div>
+
+        <div class="game-board">
+          <div class="game-status">
+            <span id="turnText">Turno di…</span>
+            <span id="directionText" class="pill">Giro ↻</span>
+          </div>
+
+          <div id="penaltyBanner" class="penalty-banner hidden"></div>
+
+          <div class="table-area">
+            <button id="drawPile" class="draw-pile" aria-label="Pesca una carta">
+              <span>UNO</span>
+              <small>PESCA</small>
+            </button>
+            <div id="topCard" class="uno-card red"><div class="card-inner"><span>0</span></div></div>
+          </div>
+
+          <div id="currentColor" class="current-color red">Colore attuale: Rosso</div>
+          <p id="gameMessage" class="game-message" aria-live="polite"></p>
+
+          <div id="actionRow" class="action-row">
+            <button id="drawBtn" class="btn secondary">Pesca</button>
+            <button id="passBtn" class="btn ghost hidden">Passa</button>
+            <button id="unoBtn" class="btn uno-call hidden">UNO!</button>
+            <button id="catchBtn" class="btn danger hidden">Segnala UNO</button>
+          </div>
+        </div>
+
+        <section class="hand-section">
+          <div class="hand-heading">
+            <div>
+              <span class="eyebrow">LA TUA MANO</span>
+              <strong id="handCount">0 carte</strong>
+            </div>
+            <span id="handHint" class="muted">Aspetta il tuo turno</span>
+          </div>
+
+          <div id="selectionActions" class="selection-actions hidden">
+            <span id="selectionText">1 carta selezionata</span>
+            <div>
+              <button id="clearSelectionBtn" class="btn mini ghost">Annulla</button>
+              <button id="playSelectedBtn" class="btn mini primary">Gioca carta</button>
+            </div>
+          </div>
+
+          <div id="hand" class="hand" aria-label="Le tue carte"></div>
+        </section>
+
+        <section id="winnerPanel" class="winner-panel hidden">
+          <div class="trophy">🏆</div>
+          <h2 id="winnerTitle">Partita finita</h2>
+          <p id="winnerText"></p>
+          <button id="restartBtn" class="btn primary big hidden">Gioca ancora</button>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <div id="colorModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="colorTitle">
+    <div class="modal-card">
+      <h2 id="colorTitle">Scegli il colore</h2>
+      <div class="color-grid">
+        <button class="color-choice red" data-color="red">Rosso</button>
+        <button class="color-choice yellow" data-color="yellow">Giallo</button>
+        <button class="color-choice green" data-color="green">Verde</button>
+        <button class="color-choice blue" data-color="blue">Blu</button>
+      </div>
+      <button id="cancelColorBtn" class="btn ghost">Annulla</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
